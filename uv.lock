@@ -350,7 +350,7 @@ wheels = [
 
 [[package]]
 name = "cvxium"
-version = "1.1.0"
+version = "1.2.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "matplotlib" },
@@ -358,9 +358,9 @@ dependencies = [
     { name = "scipy" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/46/81/b95d79ce5021f1608dc85199bfa5fda111cac76dfafe91723e822084ebc0/cvxium-1.1.0.tar.gz", hash = "sha256:24ea090dd6a5dd0b4bbb017449689f91ec2cad00d16ddc6586cd22127b27d668", size = 391650, upload-time = "2026-11-25T16:32:36.249Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/3c/26/a5154a4894219aae4eb0516a3c4fa22ce995830035ca7cad2b0f61e09419/cvxium-1.2.2.tar.gz", hash = "sha256:d52ab7625751512a122a3ec109c09576fd39e090862df5b4a031f75289d989ad", size = 525661, upload-time = "2026-12-09T19:41:57.046Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/9b/7f/21f40c46b8084fc52b9ad6a1c3b8dd69325e04647013635684dea6f13e89/cvxium-1.1.0-py3-none-any.whl", hash = "sha256:25804f303cbf548cc37e0340ab69bc906dc91827359efe0d96bf03c5d463a5b4", size = 421271, upload-time = "2026-11-25T16:32:34.77Z" },
+    { url = "https://files.pythonhosted.org/packages/55/7c/595cea1a1b1fe5cdbc4423e6836caacfcb8e18ace069c9ac5b164043b604/cvxium-1.2.2-py3-none-any.whl", hash = "sha256:19db0ead6c5acb2d742de38dc72f7b615caee787d282bb931071f37642537c25", size = 558757, upload-time = "2026-12-09T19:41:55.412Z" },
 ]
 
 [[package]]
@@ -1317,7 +1317,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "cvxium", specifier = ">=1.1.0,<2" },
+    { name = "cvxium", specifier = ">=1.2.2,<2" },
     { name = "matplotlib", specifier = ">=3.10.1,<4" },
     { name = "numpy", specifier = ">=2.2.5,<3" },
     { name = "pandas", specifier = ">=2.3.1,<3" },
