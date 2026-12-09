@@ -117,7 +117,7 @@ class RakeSolveTest(unittest.TestCase):
             self.assertLess(np.dot(res.solution, res.solution), M * phi)
 
         self.assertIsInstance(res, SolveResult)
-        self.assertLessEqual(_barrier_diag(res).duality_gaps[-1], 1e-6)
+        self.assertIs(res.status, SolveStatus.OPTIMAL, res.message)
         # Inner Newton step regression guard: after the cold-start first outer step,
         # each centering step should converge in ~10 inner iterations on this class of
         # problems. A blown-up step count (e.g. ~100 per outer) is the signature of a
@@ -155,7 +155,7 @@ class RakeSolveTest(unittest.TestCase):
             self.assertLess(np.dot(res.solution, res.solution), M * phi)
 
         self.assertIsInstance(res, SolveResult)
-        self.assertLessEqual(_barrier_diag(res).duality_gaps[-1], 1e-6)
+        self.assertIs(res.status, SolveStatus.OPTIMAL, res.message)
         self.assertTrue(
             all(n <= 30 for n in _barrier_diag(res).inner_nits[1:]),
             f"Inner Newton step count regression: {_barrier_diag(res).inner_nits}",
@@ -216,7 +216,7 @@ class RakeSolveTest(unittest.TestCase):
             self.assertLess(np.dot(res.solution, res.solution), M * phi)
 
         self.assertIsInstance(res, SolveResult)
-        self.assertLessEqual(_barrier_diag(res).duality_gaps[-1], 1e-6)
+        self.assertIs(res.status, SolveStatus.OPTIMAL, res.message)
         # Inner Newton step regression guard: after the cold-start first outer step,
         # each centering step should converge in ~10 inner iterations on this class of
         # problems. A blown-up step count (e.g. ~100 per outer) is the signature of a
@@ -317,7 +317,7 @@ class RakeSolveTest(unittest.TestCase):
             self.assertLess(np.dot(res.solution, res.solution), M * phi)
 
         self.assertIsInstance(res, SolveResult)
-        self.assertLessEqual(_barrier_diag(res).duality_gaps[-1], 1e-6)
+        self.assertIs(res.status, SolveStatus.OPTIMAL, res.message)
         # Inner Newton step regression guard: after the cold-start first outer step,
         # each centering step should converge in ~10 inner iterations on this class of
         # problems. A blown-up step count (e.g. ~100 per outer) is the signature of a
@@ -354,12 +354,9 @@ class RakeSolveTest(unittest.TestCase):
             self.assertLess(np.dot(res.solution, res.solution), M * phi)
 
         self.assertIsInstance(res, SolveResult)
-        # Some CI machines reproduce a deterministic ~1.3e-12 absolute overshoot past
-        # the requested 1e-6 (i.e. ~1.3e-6 relative) that others do not, consistent
-        # with sub-ULP BLAS summation-order differences. A bare
-        # equality against 1e-6 is not a meaningful assertion at that scale; assert
-        # the solver met its requested tolerance to within floating point instead.
-        self.assertLessEqual(_barrier_diag(res).duality_gaps[-1], 1e-6 * (1 + 1e-5))
+        # The status, not the raw gap: a gap of exactly the tolerance can overshoot it
+        # by rounding, which Cvxium's status test allows for.
+        self.assertIs(res.status, SolveStatus.OPTIMAL, res.message)
         self.assertTrue(
             all(n <= 30 for n in _barrier_diag(res).inner_nits[1:]),
             f"Inner Newton step count regression: {_barrier_diag(res).inner_nits}",
@@ -558,7 +555,9 @@ class RakeSolveTest(unittest.TestCase):
         np.testing.assert_array_less(res.solution, max_weight)
 
         self.assertIsInstance(res, SolveResult)
-        self.assertLessEqual(_barrier_diag(res).duality_gaps[-1], 1e-6)
+        # The status, not the raw gap: the schedule's last step lands on a gap of
+        # exactly the tolerance, and Cvxium judges it up to rounding.
+        self.assertIs(res.status, SolveStatus.OPTIMAL, res.message)
 
 
 class RakeWeightConstraintsTest(unittest.TestCase):
@@ -605,7 +604,7 @@ class RakeWeightConstraintsTest(unittest.TestCase):
         np.testing.assert_array_less(res.solution, max_weight)
         self.assertLess(np.dot(res.solution, res.solution), M * phi)
         self.assertIsInstance(res, SolveResult)
-        self.assertLessEqual(_barrier_diag(res).duality_gaps[-1], 1e-6)
+        self.assertIs(res.status, SolveStatus.OPTIMAL, res.message)
 
     def test_max_weight_vector_per_component(self) -> None:
         """A per-component vector ``max_weight`` is honoured at every coordinate."""
@@ -646,7 +645,7 @@ class RakeWeightConstraintsTest(unittest.TestCase):
         np.testing.assert_array_less(min_weight, res.solution)
         np.testing.assert_array_less(res.solution, max_weight)
         self.assertIsInstance(res, SolveResult)
-        self.assertLessEqual(_barrier_diag(res).duality_gaps[-1], 1e-6)
+        self.assertIs(res.status, SolveStatus.OPTIMAL, res.message)
 
     def test_min_weight_vector(self) -> None:
         """A per-component vector ``min_weight`` is honoured (no upper bound)."""
@@ -2028,7 +2027,7 @@ class RakeProblemAssemblyTest(unittest.TestCase):
         np.testing.assert_allclose(X.T @ res.solution / M, mu, atol=1e-6)
         np.testing.assert_array_less(0.01, res.solution)
         np.testing.assert_array_less(res.solution, 5.0)
-        self.assertLessEqual(_barrier_diag(res).duality_gaps[-1], 1e-6)
+        self.assertIs(res.status, SolveStatus.OPTIMAL, res.message)
 
     def test_cached_problem_is_diagonal_bounds_only(self) -> None:
         """The minimal stack (bounds only) is still a structured ``Problem``."""
@@ -2054,7 +2053,7 @@ class RakeProblemAssemblyTest(unittest.TestCase):
         # And it still reaches the calibration optimum through the v2 assembler.
         res = rake.solve()
         np.testing.assert_allclose(X.T @ res.solution / M, mu, atol=1e-6)
-        self.assertLessEqual(_barrier_diag(res).duality_gaps[-1], 1e-6)
+        self.assertIs(res.status, SolveStatus.OPTIMAL, res.message)
 
 
 class FallbackEffectiveSampleSizeTest(unittest.TestCase):
