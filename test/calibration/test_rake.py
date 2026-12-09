@@ -253,10 +253,10 @@ class RakeSolveTest(unittest.TestCase):
             self.assertLess(np.dot(res.solution, res.solution), M * phi)
 
         self.assertIsInstance(res, SolveResult)
-        # Warm-started IPM terminates after fewer outer iterations, so the Newton-
-        # decrement correction term in the true `inf_x L` dual is non-trivial relative
-        # to the m/t surrogate. Threshold is looser than the cold-start path above.
-        self.assertLessEqual(_barrier_diag(res).duality_gaps[-1], 3e-6)
+        # Before Cvxium 1.2.1, a warm start could leave the certified dual lagging
+        # m / t near 1e-6 and end ACCEPTABLE (Cvxium #134); the barrier now
+        # re-centers such a step.
+        self.assertIs(res.status, SolveStatus.OPTIMAL, res.message)
         self.assertTrue(
             all(n <= 30 for n in _barrier_diag(res).inner_nits[1:]),
             f"Inner Newton step count regression: {_barrier_diag(res).inner_nits}",
