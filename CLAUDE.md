@@ -93,6 +93,12 @@ on one platform only, reproduce it with the two variables set first. A
 when the counts differ deterministically by whole centering steps, and
 `__ignore__` only when they differ from run to run.
 
+With Cvxium 1.2.2 one solve differs by platform again: the fourth solve of the
+infeasible-calibration cascade (`FullStepsPastQuadraticConvergenceTest`,
+`NewtonStepBudgetTest`, `CascadeNarrationTest`) takes 87 iterations on Linux and
+96 on macOS, every run, just past the default band of 9. Those three entries carry
+`"tolerance": 0.15`.
+
 ### Documentation
 
 The docs site (https://convexanalytics.com/pyrake/) is a Sphinx project
